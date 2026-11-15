@@ -76,7 +76,7 @@ html,body{
     0 0 calc(48px * var(--glow-intensity)) rgba(200,162,255,calc(var(--glow-intensity) * 0.25)),
     inset 0 1px 0 rgba(255,255,255,0.06);
   padding:18px 20px 20px;
-  transition:opacity 0.5s ease, transform 0.5s ease;
+  transition:opacity 0.35s ease, transform 0.35s ease;
   opacity:0;
   transform:translateY(6px);
   display:grid;
@@ -105,7 +105,7 @@ html,body{
   height:auto;
 }
 
-.player-card:not(:has(#layoutStacked:not(.hidden))):not(:has(#layoutMinimal:not(.hidden))):not(:has(#layoutSpectrum:not(.hidden))):not(:has(#layoutFullVinyl:not(.hidden))) {
+.player-card:not(:has(#layoutStacked:not(.hidden))):not(:has(#layoutMinimal:not(.hidden))):not(:has(#layoutSpectrum:not(.hidden))):not(:has(#layoutFullVinyl:not(.hidden))):not(:has(#layoutRadial:not(.hidden))):not(:has(#layoutWall:not(.hidden))):not(:has(#layoutIsland:not(.hidden))) {
   height:var(--card-height);
 }
 
@@ -1586,6 +1586,46 @@ html,body{
 
 .hidden{ display:none !important; }
 
+
+/* ===== NEW LAYOUTS: Radial Orbit, Equalizer Wall, Dynamic Island ===== */
+.player-card:has(#layoutRadial:not(.hidden)),.player-card:has(#layoutWall:not(.hidden)){ height:auto; }
+.player-card:has(#layoutIsland:not(.hidden)){ height:auto; padding:0; }
+.layout-radial{ display:flex; align-items:center; gap:16px; min-width:0; }
+.radial-stage{ position:relative; width:150px; height:150px; flex:none; }
+.radial-stage svg{ position:absolute; inset:0; width:100%; height:100%; }
+.radial-track{ fill:none; stroke:rgba(255,255,255,0.12); stroke-width:5; }
+.radial-prog{ fill:none; stroke:url(#radialGrad); stroke-width:5; stroke-linecap:round; transition:stroke-dasharray 0.5s linear; }
+.radial-tick{ stroke:rgba(255,255,255,0.2); stroke-width:2; stroke-linecap:round; }
+.radial-tick.on{ stroke:var(--accent-secondary); }
+.radial-art{ position:absolute; left:50%; top:50%; width:53%; height:53%; transform:translate(-50%,-50%); overflow:hidden; background:#000; }
+.radial-art.shape-rounded{ border-radius:50%; }
+.radial-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+.radial-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.radial-times{ display:flex; gap:8px; align-items:center; }
+.layout-wall{ position:relative; height:130px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+.wall-bars{ position:absolute; inset:0; display:flex; align-items:flex-end; gap:3px; }
+.wb{ flex:1; height:100%; transform-origin:bottom; border-radius:2px 2px 0 0; opacity:0.28;
+  background:linear-gradient(to top,var(--accent-primary),var(--accent-secondary));
+  transform:scaleY(var(--lo,0.3)); animation:wall-bounce var(--dur,3s) ease-in-out infinite; animation-delay:var(--dl,0s); }
+.wall-bars.paused .wb{ animation-play-state:paused; }
+@keyframes wall-bounce{ 0%,100%{ transform:scaleY(var(--lo,0.3)); } 50%{ transform:scaleY(var(--hi,0.8)); } }
+.wall-content{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; min-width:0; }
+.wall-eyebrow{ font-size:11px; letter-spacing:3px; opacity:0.7; }
+.layout-wall .pill-title{ font-size:22px; text-align:center; max-width:100%; }
+.layout-wall .pill-artist{ text-align:center; }
+.wall-progress{ position:relative; }
+.island{ background:#000; border:1px solid rgba(255,255,255,0.14); border-radius:32px; padding:8px 18px 8px 8px; transition:border-radius 0.5s ease; }
+.island.expanded{ border-radius:26px; }
+.island-top{ display:flex; align-items:center; gap:12px; min-width:0; }
+.island-art{ width:46px; height:46px; flex:none; overflow:hidden; }
+.island-art.shape-rounded{ border-radius:50%; }
+.island-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+.island-text{ flex:1; min-width:0; }
+.island-more{ display:grid; grid-template-rows:0fr; transition:grid-template-rows 0.5s ease; }
+.island.expanded .island-more{ grid-template-rows:1fr; }
+.island-more > div{ overflow:hidden; }
+.island-more .progress-row{ padding:10px 6px 4px; }
+.island.no-more .island-more{ display:none; }
 </style>
 </head>
 <body>
@@ -1636,6 +1676,61 @@ html,body{
             <div class="bar"></div>
             <div class="bar"></div>
           </div>
+        </div>
+      </div>
+
+
+      <!-- RADIAL ORBIT LAYOUT -->
+      <div class="layout-radial hidden" id="layoutRadial">
+        <div class="radial-stage">
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <defs><linearGradient id="radialGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-primary)"/><stop offset="1" style="stop-color:var(--accent-secondary)"/></linearGradient></defs>
+            <g id="radialTicks"></g>
+            <circle class="radial-track" cx="90" cy="90" r="64"/>
+            <circle class="radial-prog" data-role="progress-ring" cx="90" cy="90" r="64" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 90 90)"/>
+          </svg>
+          <div class="radial-art art-shapeable"><img data-role="art-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" referrerpolicy="no-referrer"></div>
+        </div>
+        <div class="radial-text">
+          <div class="pill-title" data-role="title"><span class="scroll-inner">—</span></div>
+          <div class="pill-artist" data-role="artist">—</div>
+          <div class="radial-times"><span class="time-stamp" data-role="time-elapsed">0:00</span><span class="time-stamp remaining" data-role="time-remaining">-0:00</span></div>
+        </div>
+      </div>
+
+      <!-- EQUALIZER WALL LAYOUT -->
+      <div class="layout-wall hidden" id="layoutWall">
+        <div class="wall-bars" id="wallBars" data-role="eq-bars"></div>
+        <div class="wall-content">
+          <div class="wall-eyebrow">NOW PLAYING</div>
+          <div class="pill-title" data-role="title"><span class="scroll-inner">—</span></div>
+          <div class="pill-artist" data-role="artist">—</div>
+        </div>
+        <div class="progress-row wall-progress">
+          <span class="time-stamp" data-role="time-elapsed">0:00</span>
+          <div class="progress-track"><div class="progress-fill" data-role="progress-fill"></div></div>
+          <span class="time-stamp remaining" data-role="time-remaining">-0:00</span>
+        </div>
+      </div>
+
+      <!-- DYNAMIC ISLAND LAYOUT -->
+      <div class="layout-island hidden" id="layoutIsland">
+        <div class="island" id="islandBox">
+          <div class="island-top">
+            <div class="island-art art-shapeable"><img data-role="art-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" referrerpolicy="no-referrer"></div>
+            <div class="island-text">
+              <div class="pill-title" data-role="title"><span class="scroll-inner">—</span></div>
+              <div class="pill-artist" data-role="artist">—</div>
+            </div>
+            <div class="eq-bars" data-role="eq-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+          </div>
+          <div class="island-more"><div>
+            <div class="progress-row">
+              <span class="time-stamp" data-role="time-elapsed">0:00</span>
+              <div class="progress-track"><div class="progress-fill" data-role="progress-fill"></div></div>
+              <span class="time-stamp remaining" data-role="time-remaining">-0:00</span>
+            </div>
+          </div></div>
         </div>
       </div>
 
@@ -1920,54 +2015,6 @@ const SPOTIFY_NOW_PLAYING_URL = 'https://api.spotify.com/v1/me/player/currently-
 const TOKEN_REFRESH_BUFFER_MS = 60000;
 const MIN_POLL_SECONDS = 3;
 
-// ============================================
-// WEBSOCKET RELAY (receives config pushes from the real
-// Electron dashboard, which is a separate Chromium process from
-// this OBS Browser Source and can't reach it via BroadcastChannel).
-//
-// FIX: previously a relay push only updated `currentConfig` in
-// memory and re-rendered — it was never written to localStorage.
-// That's harmless as long as this page keeps running, but OBS
-// Browser Sources routinely get torn down and reloaded (scene
-// switches, "Refresh browser when scene becomes active", and
-// especially "Shutdown source when not visible" destroying the
-// whole CEF process whenever the source is hidden/occluded).
-// On every one of those reloads, loadConfig() runs again and
-// reads THIS process's own localStorage — which, without the
-// write below, still held whatever was there before the last
-// relay push (often nothing, i.e. DEFAULT_CONFIG). That's why a
-// layout change could show correctly in the Live Preview iframe
-// and in a regular browser tab, yet never "stick" in OBS: OBS
-// kept reloading back to a stale/default config that predated
-// the change. Persisting every relay push to localStorage here
-// means the next reload — whenever it happens — picks up the
-// last config this instance actually received, not a stale one.
-// ============================================
-const WS_RELAY_PORT = 17650;
-let relayWs = null;
-function connectRelay(){
-  try{
-    relayWs = new WebSocket(`ws://127.0.0.1:${WS_RELAY_PORT}`);
-    relayWs.onmessage = (evt) => {
-      try{
-        const msg = JSON.parse(evt.data);
-        if (msg && msg.type === 'config-update'){
-          currentConfig = { ...DEFAULT_CONFIG, ...msg.config };
-          applyConfig(currentConfig);
-          // Persist so a future reload of THIS process (scene switch,
-          // "shutdown when not visible", manual refresh, etc.) starts
-          // from the last known-good config instead of falling back
-          // to whatever was here before (often just DEFAULT_CONFIG).
-          try{ localStorage.setItem(LS_CONFIG_KEY, JSON.stringify(currentConfig)); }catch(e){}
-        }
-      }catch(e){}
-    };
-    relayWs.onclose = () => { relayWs = null; setTimeout(connectRelay, 3000); };
-    relayWs.onerror = () => {};
-  }catch(e){ setTimeout(connectRelay, 3000); }
-}
-connectRelay();
-
 const FONT_PAIRINGS = {
   signature:{ display:"'Orbitron', sans-serif", mono:"'Share Tech Mono', monospace" },
   modern:{ display:"'Poppins', sans-serif", mono:"'Poppins', sans-serif" },
@@ -1988,7 +2035,10 @@ const LAYOUT_IDS = [
   { mode:'stacked', id:'layoutStacked' },
   { mode:'square', id:'layoutSquare' },
   { mode:'vintage', id:'layoutVintage' },
-  { mode:'fullvinyl', id:'layoutFullVinyl' }
+  { mode:'fullvinyl', id:'layoutFullVinyl' },
+  { mode:'radial', id:'layoutRadial' },
+  { mode:'wall', id:'layoutWall' },
+  { mode:'island', id:'layoutIsland' }
 ];
 
 const DEFAULT_CONFIG = {
@@ -2013,21 +2063,62 @@ let tickTimer = null;
 let vinylRotationDeg = 0;
 let vinylStartTime = 0;
 let emptyPollStreak = 0;
-const IDLE_CONFIRM_STREAK = 2; // require this many consecutive "nothing playing" polls before actually going idle — Spotify can briefly report an empty player state during the gap between two tracks, and treating that instantly as idle is what caused the overlay to flash out and back in on every track change
+const IDLE_CONFIRM_STREAK = 2;
+
+// Tracks the layout mode that's actually on screen right now, so we only
+// crossfade when the layout itself changes (not on every minor tweak).
+let appliedLayoutMode = null;
+let layoutTransitionTimer = null;
+const LAYOUT_TRANSITION_MS = 280;
 
 function updateVinylRotation(){
   if(!playbackState.isPlaying) return;
-  
+
   const now = performance.now();
   if(vinylStartTime === 0) vinylStartTime = now;
-  
+
   const elapsedMs = now - vinylStartTime;
   const rotationsPerSecond = 1 / 12; // 1 rotation every 12 seconds
   const totalRotations = (elapsedMs / 1000) * rotationsPerSecond;
   vinylRotationDeg = (totalRotations * 360) % 360;
-  
+
   const vinylEls = document.querySelectorAll('#vinylSurface, #fvVinylDisc');
   vinylEls.forEach(el => el.style.setProperty('--vinyl-rotation', vinylRotationDeg + 'deg'));
+}
+
+
+/* ===== New layout helpers: Radial Orbit ticks, Equalizer Wall bars, Dynamic Island expand ===== */
+let lastIslandPlaying;
+function pulseIsland(){
+  const el = document.getElementById('islandBox'); if(!el) return;
+  el.classList.add('expanded');
+  clearTimeout(window._islandT);
+  window._islandT = setTimeout(()=> el.classList.remove('expanded'), 8000);
+}
+(function buildNewLayouts(){
+  const g = document.getElementById('radialTicks');
+  if(g){
+    let t = '';
+    for(let k=0;k<60;k++){
+      const a = -Math.PI/2 + k*Math.PI/30, l = 4 + Math.abs(Math.sin(k*0.7))*8, r1 = 74, r2 = r1 + l;
+      t += '<line class="radial-tick" x1="'+(90+Math.cos(a)*r1).toFixed(1)+'" y1="'+(90+Math.sin(a)*r1).toFixed(1)+'" x2="'+(90+Math.cos(a)*r2).toFixed(1)+'" y2="'+(90+Math.sin(a)*r2).toFixed(1)+'"/>';
+    }
+    g.innerHTML = t;
+  }
+  const w = document.getElementById('wallBars');
+  if(w){
+    let b = '';
+    for(let i=0;i<44;i++){
+      const lo = 0.15 + Math.abs(Math.sin(i*0.5))*0.2, hi = 0.45 + Math.abs(Math.sin(i*0.5)*Math.cos(i*0.17))*0.5;
+      b += '<i class="wb" style="--lo:'+lo.toFixed(2)+';--hi:'+hi.toFixed(2)+';--dur:'+(2.4+(i%5)*0.35).toFixed(2)+'s;--dl:-'+((i*0.37)%3).toFixed(2)+'s"></i>';
+    }
+    w.innerHTML = b;
+  }
+})();
+function updateRadial(pct){
+  document.querySelectorAll('[data-role="progress-ring"]').forEach(el => el.setAttribute('stroke-dasharray', pct.toFixed(2)+' 100'));
+  const on = Math.floor(pct/100*60);
+  document.querySelectorAll('#radialTicks .radial-tick').forEach((el,i)=> el.classList.toggle('on', i < on));
 }
 
 function tick() {
@@ -2036,18 +2127,19 @@ function tick() {
   const currentMs = playbackState.isPlaying 
     ? Math.min(playbackState.progressMs + wallElapsed, playbackState.durationMs)
     : playbackState.progressMs;
-  
+
   const elapsedStr = formatTime(currentMs);
   const remainingStr = formatTime(playbackState.durationMs - currentMs);
-  
+
   document.querySelectorAll('[data-role="time-elapsed"]').forEach(el => el.textContent = elapsedStr);
   document.querySelectorAll('[data-role="time-remaining"]').forEach(el => el.textContent = '-' + remainingStr);
-  
+
   const pct = (currentMs / playbackState.durationMs) * 100;
   document.querySelectorAll('[data-role="progress-fill"]').forEach(el => el.style.width = pct + '%');
-  
+  updateRadial(pct);
+
   updateVinylRotation();
-  
+
   if (playbackState.isPlaying && currentMs >= playbackState.durationMs) { 
     playbackState.isPlaying = false; 
     setTimeout(pollNowPlaying, 2500); 
@@ -2057,15 +2149,19 @@ function tick() {
 function startTick() { if (tickTimer) clearInterval(tickTimer); tick(); tickTimer = setInterval(tick, 16); }
 function stopTick() { if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
 
-function loadConfig(){
-  try{
-    const raw = localStorage.getItem(LS_CONFIG_KEY);
-    if(raw) currentConfig = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
-  }catch(e){}
-  applyConfig(currentConfig);
-}
-
 function applyConfig(cfg){
+  const card = document.getElementById('playerCard');
+
+  // If the layout mode itself is changing (not just a color/size tweak),
+  // fade the card out first, swap everything underneath while it's
+  // invisible, then fade back in — instead of an instant, jarring snap.
+  const layoutChanging = appliedLayoutMode !== null && appliedLayoutMode !== cfg.layoutMode;
+  appliedLayoutMode = cfg.layoutMode;
+  if(layoutChanging){
+    clearTimeout(layoutTransitionTimer);
+    card.classList.remove('visible');
+  }
+
   const root = document.documentElement.style;
   root.setProperty('--accent-primary', cfg.accentPrimary);
   root.setProperty('--accent-secondary', cfg.accentSecondary);
@@ -2097,8 +2193,7 @@ function applyConfig(cfg){
 
   LAYOUT_IDS.forEach(({mode, id})=> document.getElementById(id).classList.toggle('hidden', cfg.layoutMode !== mode));
 
-  const card = document.getElementById('playerCard');
-  const showBg = cfg.showContainerBackground !== false && cfg.layoutMode !== 'fullvinyl';
+  const showBg = cfg.showContainerBackground !== false && cfg.layoutMode !== 'fullvinyl' && cfg.layoutMode !== 'island';
   card.style.background = showBg ? '' : 'transparent';
   card.style.border = showBg ? '' : 'none';
   card.style.backdropFilter = showBg ? '' : 'none';
@@ -2115,13 +2210,15 @@ function applyConfig(cfg){
   document.querySelectorAll('[data-role="album"]').forEach(el=> el.classList.toggle('hidden', !cfg.showAlbum));
   document.querySelectorAll('[data-role="time-elapsed"], [data-role="time-remaining"]').forEach(el=> el.classList.toggle('hidden', !cfg.showTimecode));
 
-  const showProgressInContainer = cfg.showProgressBar && cfg.layoutMode !== 'stacked' && cfg.layoutMode !== 'square' && cfg.layoutMode !== 'compact' && cfg.layoutMode !== 'minimal' && cfg.layoutMode !== 'spectrum' && cfg.layoutMode !== 'fullvinyl';
+  const showProgressInContainer = cfg.showProgressBar && cfg.layoutMode !== 'stacked' && cfg.layoutMode !== 'square' && cfg.layoutMode !== 'compact' && cfg.layoutMode !== 'minimal' && cfg.layoutMode !== 'spectrum' && cfg.layoutMode !== 'fullvinyl' && cfg.layoutMode !== 'radial' && cfg.layoutMode !== 'wall' && cfg.layoutMode !== 'island';
+  const islandBox = document.getElementById('islandBox'); if(islandBox) islandBox.classList.toggle('no-more', !cfg.showProgressBar);
   document.getElementById('progressContainer').classList.toggle('hidden', !showProgressInContainer);
 
   document.querySelectorAll('.eq-bars').forEach(el => el.classList.toggle('hidden', !cfg.showEqualizer));
   document.querySelectorAll('.spectrum-eq-bars').forEach(el => el.classList.toggle('hidden', !cfg.showEqualizer));
   document.querySelectorAll('.fv-eq-bars').forEach(el => el.classList.toggle('hidden', !cfg.showEqualizer));
-  document.getElementById('headerRow').classList.toggle('hidden', !cfg.showBranding || cfg.layoutMode === 'fullvinyl');
+  document.querySelectorAll('.wall-bars').forEach(el => el.classList.toggle('hidden', !cfg.showEqualizer));
+  document.getElementById('headerRow').classList.toggle('hidden', !cfg.showBranding || cfg.layoutMode === 'fullvinyl' || ['radial','wall','island'].indexOf(cfg.layoutMode) !== -1);
 
   document.querySelectorAll('.progress-track').forEach(track=>{
     track.classList.toggle('style-segmented', cfg.progressBarStyle === 'segmented');
@@ -2133,8 +2230,24 @@ function applyConfig(cfg){
   document.getElementById('stackedProgressWrap').classList.toggle('bare', !cfg.progressBackground);
 
   document.getElementById('idleText').textContent = cfg.idleMessage || 'NOTHING PLAYING';
+
+  if(layoutChanging){
+    // Give the browser a beat to apply the hidden layout swap while the
+    // card is invisible, then fade it back in.
+    layoutTransitionTimer = setTimeout(()=>{ card.classList.add('visible'); }, LAYOUT_TRANSITION_MS);
+  }
+
   restartPolling();
 }
+
+// Called by relay-auth.js whenever the dashboard pushes a live config
+// update over the local WebSocket relay (Save & Push to Overlay), so OBS
+// updates instantly without needing a new Browser Source URL pasted in.
+window.applyRelayConfig = function(cfg){
+  if(!cfg) return;
+  currentConfig = { ...DEFAULT_CONFIG, ...cfg };
+  applyConfig(currentConfig);
+};
 
 function applyArtShape(shape){
   const shapeClass = 'shape-' + shape;
@@ -2247,11 +2360,14 @@ function renderTrack(data){
     document.querySelectorAll('.art-wrap-square, .minimal-art-wrap, .stacked-art-wrap, .spectrum-art-wrap').forEach(retriggerRevealAnimation);
     vinylStartTime = 0;
     lastTrackId = item.id;
+    pulseIsland();
   }
 
   document.getElementById('statusDot').classList.toggle('paused', !isPlaying);
   document.querySelectorAll('[data-role="art-badge"]').forEach(el => el.classList.toggle('paused', !isPlaying));
   document.querySelectorAll('[data-role="eq-bars"]').forEach(el => el.classList.toggle('paused', !isPlaying));
+  if(lastIslandPlaying !== undefined && lastIslandPlaying !== isPlaying) pulseIsland();
+  lastIslandPlaying = isPlaying;
 
   playbackState = { progressMs:data.progress_ms, durationMs:item.duration_ms, isPlaying:isPlaying, lastSyncTime:performance.now() };
   startTick();
@@ -2288,7 +2404,44 @@ function restartPolling(){
   pollTimer = setInterval(pollNowPlaying, seconds * 1000);
 }
 
-loadConfig();
+// ============================================
+// LOAD CONFIG FROM URL PARAMETER (for OBS copy-paste URLs)
+// ============================================
+function loadConfigFromUrlParam(){
+  try{
+    const params = new URLSearchParams(window.location.search);
+    const cfgBase64 = params.get('cfg');
+    if(cfgBase64){
+      const configJson = decodeURIComponent(atob(cfgBase64));
+      const urlConfig = JSON.parse(configJson);
+      currentConfig = { ...DEFAULT_CONFIG, ...urlConfig };
+      console.log('[overlay] Loaded config from URL parameter');
+      return true;
+    }
+  }catch(e){
+    console.error('[overlay] Failed to parse URL config:', e);
+  }
+  return false;
+}
+
+(function init(){
+  // Try to load from URL first (highest priority for the initial paint —
+  // after this, live "Save & Push to Overlay" updates from the dashboard
+  // take over via relay-auth.js -> window.applyRelayConfig, no need to
+  // ever paste a new OBS URL just because a setting changed).
+  const hasUrlConfig = loadConfigFromUrlParam();
+  
+  // Then try to load from localStorage
+  if(!hasUrlConfig){
+    try{
+      const raw = localStorage.getItem(LS_CONFIG_KEY);
+      if(raw) currentConfig = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    }catch(e){}
+  }
+  
+  // Apply whatever config we have
+  applyConfig(currentConfig);
+})();
 </script>
 </body>
 </html>
