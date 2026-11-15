@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FallenOneArt — Music Player Control Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght=600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <meta property="og:title" content="Music Player Dashboard | FallenOneArt">
     <meta property="og:description" content="Control your music player with this sleek dashboard. Adjust volume, skip tracks, and more!">
     <meta property="og:image" content="https://caitlinscreativespace.xyz/images/social-preview-mp-dashboard.jpg">
@@ -15,10 +16,6 @@
     <meta name="twitter:title" content="Music Player Dashboard - FallenOneArt">
     <meta name="twitter:description" content="Sleek dashboard for controlling your music player. Adjust volume, skip tracks, and more!">
     <meta name="twitter:image" content="https://caitlinscreativespace.xyz/images/social-preview-mp-dashboard.jpg">
-    <meta property="og:image" content="https://caitlinscreativespace.xyz/images/social-preview-mp-dashboard.jpg">
-    <meta property="og:url" content="https://caitlinscreativespace.xyz/music-player-dashboard.html">
-    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon" />
-    <link rel="icon" href="images/favicon.ico" type="image/x-icon" />
     <style>
 :root{
         --accent-primary:#7de8c8;
@@ -1579,6 +1576,48 @@ body::-webkit-scrollbar {
       .keybind-row input, .keybind-row select{ padding:8px 10px; font-size:12px; }
       .keybind-row button.icon-btn{ width:34px; height:34px; font-size:13px; }
       .config-io-row{ display:flex; gap:12px; flex-wrap:wrap; }
+
+      /* OBS Browser Source URL display — single truncated line instead of the
+         full base64 config string wrapping across dozens of lines. Full value
+         stays in the element's text content, so select-all / copy still grab
+         the whole URL; only the visible rendering is clipped. */
+      .obs-url-display{
+        display:flex;
+        align-items:center;
+        width:100%;
+        padding:12px 14px;
+        background:rgba(0,0,0,0.35);
+        border:1px solid var(--border-soft);
+        border-radius:var(--dash-corner-radius);
+        color:var(--accent-primary);
+        font-family:var(--font-mono);
+        font-size:12px;
+        line-height:1.4;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        height:42px;
+        margin-bottom:8px;
+        cursor:default;
+        -webkit-user-select:all;
+        user-select:all;
+        transition:border-color .2s ease, box-shadow .2s ease;
+      }
+      .obs-url-display:hover,
+      .obs-url-display:focus{
+        border-color:rgba(125,232,200,0.4);
+        box-shadow:0 0 0 1px rgba(125,232,200,0.15);
+      }
+      .obs-url-display.blurred{
+        filter:blur(6px);
+        -webkit-user-select:none;
+        user-select:none;
+        transition:filter .2s ease;
+      }
+      .input-group .obs-url-display{
+        flex:1;
+        margin-bottom:0;
+      }
     </style>
   </head>
 <body>
@@ -1721,6 +1760,9 @@ body::-webkit-scrollbar {
                 <div class="select-option" data-value="square">▭ ▭ Square</div>
                 <div class="select-option" data-value="vintage">◎ CD</div>
                 <div class="select-option" data-value="fullvinyl">🎧 Full Vinyl</div>
+                <div class="select-option" data-value="radial">◌ Radial Orbit</div>
+                <div class="select-option" data-value="wall">▮▮▮ Equalizer Wall</div>
+                <div class="select-option" data-value="island">⬬ Dynamic Island</div>
                 
               </div>
             </div>
@@ -2388,25 +2430,15 @@ body::-webkit-scrollbar {
         <div class="sub">Paste this into OBS's Browser Source URL field. After you change settings here, click <strong>Save &amp; Push to Overlay</strong>, copy the URL again, and paste it into OBS (or right-click the source → Refresh cache of current page).</div>
       </div>
 
-      <div class="field">
-        <div id="obsSourceUrlDisplay" style="
-          display:block;
-          width:100%;
-          padding:10px 14px;
-          background:rgba(0,0,0,0.35);
-          border:1px solid var(--border-soft);
-          border-radius:var(--dash-corner-radius);
-          color:var(--accent-primary);
-          font-family:var(--font-mono);
-          font-size:11px;
-          line-height:1.5;
-          word-break:break-all;
-          white-space:pre-wrap;
-          min-height:42px;
-          margin-bottom:8px;
-          cursor:default;
-          user-select:all;
-        ">—</div>
+        <div class="field">
+        <div class="input-group">
+          <div id="obsSourceUrlDisplay" class="obs-url-display blurred" tabindex="0">—</div>
+          <button type="button" class="icon-btn" id="btnToggleOBSSourceUrl" title="Show/Hide URL">
+            <svg class="svg-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+            </svg>
+          </button>
+        </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <button type="button" class="primary-btn" id="btnCopyOBSSource" style="flex-shrink:0;">Copy</button>
           <span class="hint" id="obsSourceUrlCharCount" style="margin:0;">0 characters</span>
@@ -2913,7 +2945,7 @@ body::-webkit-scrollbar {
     <iframe id="previewFrame" src="music-player.html" title="Live preview"></iframe>
   </div>
   
-  <p class="preview-note">All layouts supported: Compact, Minimal, Spectrum, Stacked, Square, CD, Full Vinyl. Add to OBS as browser source.</p>
+  <p class="preview-note">All layouts supported: Compact, Minimal, Spectrum, Stacked, Square, CD, Full Vinyl, Radial Orbit, Equalizer Wall, Dynamic Island. Add to OBS as browser source.</p>
 </aside>
 
 
